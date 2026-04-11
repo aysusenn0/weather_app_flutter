@@ -27,7 +27,7 @@ class WeatherService {
     );
 
     print(placeMark);
-    final String? city = placeMark[0].locality;
+    final String? city = placeMark[0].administrativeArea ?? "ankara";
 
     if (city == null) Future.error("Şehir bulunamadı.");
     return city!;
@@ -36,21 +36,25 @@ class WeatherService {
   Future<List<WeatherModel>> getWeatherData() async {
     final String city = await _getLocation();
     final String url =
-        "https://api.collectapi.com/weather/getWeather?data.lang=tr&data.city=$city";
-    const Map<String,dynamic> headers = {
+        "https://api.collectapi.com/weather/getWeather?lang=tr&city=$city";
+    const Map<String, dynamic> headers = {
       "authorization": "apikey 4I8DBYg8ETDeJrEZwwa0Pl:3Ht4IwjahVH2H75O2ecEDa",
-      "content-type": "application/json"
+      "content-type": "application/json",
     };
+
     final dio = Dio();
 
-    final response = await dio.get(url,options : Options(headers: headers));
-    if(response.statusCode != 200) {
+    final response = await dio.get(url, options: Options(headers: headers));
+    if (response.statusCode != 200) {
       return Future.error("Hava durumu alınamadı.");
     }
 
-    print(response.data);
-    final List list = response.data["result"];
-    final List <WeatherModel> weatherList = list.map((e) => WeatherModel.fromJson(e)).toList();
-  return weatherList;
+    final List list = response.data;
+
+    final List<WeatherModel> weatherList = list
+        .map((e) => WeatherModel.fromJson(e))
+        .toList();
+
+    return weatherList;
   }
 }
